@@ -1,2 +1,2 @@
-https://dir.hakuteialpha.com/doomedchunk/modpacks/DoomedChunk-0.12.0.zip
+https://dir.hakuteialpha.com/doomedchunk/modpacks/DoomedChunk-0.12.1.zip
  out=pack.zip
