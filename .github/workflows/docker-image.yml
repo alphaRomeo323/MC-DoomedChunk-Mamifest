@@ -13,6 +13,25 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Check NeoForge versions
+        shell: python
+        run: |
+          import re
+          from pathlib import Path
+
+          def version(path, pattern):
+              matches = re.findall(pattern, Path(path).read_text(), re.MULTILINE)
+              if len(matches) != 1:
+                  raise SystemExit(f"::error file={path}::Expected one NeoForge version, found {len(matches)}")
+              return matches[0]
+
+          installer = version("installer.txt",
+              r"^[ \t]*https?://\S+/neoforge/([\w.-]+)/neoforge-\1-installer\.jar[ \t]*$")
+          startcmd = version("entrypoint/entrypoint.go",
+              r'^[ \t]*startcmd\s*:=\s*exec\.Command\([^)]*?"@libraries/net/neoforged/neoforge/([\w.-]+)/unix_args\.txt"')
+          if installer != startcmd:
+              raise SystemExit(f"::error::NeoForge version mismatch in installer.txt ({installer}) and startcmd ({startcmd})")
+          print(f"NeoForge version matches ({installer})")
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
